@@ -1,86 +1,74 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&family=Caveat:wght@400;500;600;700&display=swap');
+/* Google Fonts: Fraunces (variable), Inter, Patrick Hand */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Inter:wght@300;400;500;600&family=Patrick+Hand&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ── Design tokens ─────────────────────────────────────────────── */
 :root {
   --cream: #F5F1E8;
-  --hot-pink: #EC4899;
-  --grass-green: #6BCB77;
-  --sunshine: #FFD93D;
-  --ink: #2A2520;
+  --pink:  #FF2D87;
+  --acid:  #D4FF3D;
+  --ink:   #1A1614;
 }
 
-* {
-  cursor: none;
-}
+/* ── Base ────────────────────────────────────────────────────────── */
+* { cursor: none; }
 
-html {
-  scroll-behavior: auto; /* Lenis handles this */
-}
+html { scroll-behavior: auto; /* Lenis owns scrolling */ }
 
 body {
   background-color: var(--cream);
   color: var(--ink);
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   overflow-x: hidden;
 }
 
-/* Paper grain texture overlay — sits on top of everything, pointer-events off */
-body::after {
-  content: '';
+/* Paper grain — tiny SVG noise at 3% opacity, fixed so it covers the whole page */
+body::before {
+  content: "";
   position: fixed;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  width: 100%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
   opacity: 0.03;
   pointer-events: none;
-  z-index: 9999;
+  z-index: 9998;
 }
 
-@layer utilities {
-  .font-fraunces { font-family: 'Fraunces', serif; }
-  .font-caveat   { font-family: 'Caveat', cursive; }
-  .font-inter    { font-family: 'Inter', sans-serif; }
+/* ── Squiggle underline animation ────────────────────────────────── */
+/* Stroke draws in from left; toggled by adding .drawn class via JS */
+.squiggle-path {
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.6s;
+}
+.squiggle-path.drawn {
+  stroke-dashoffset: 0;
 }
 
-/* Clip-path write-in animation for Caveat labels */
+/* ── Handwritten write-in (clip from left) ───────────────────────── */
 .write-in {
   clip-path: inset(0 100% 0 0);
 }
 .write-in.revealed {
   animation: writeIn 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
-
 @keyframes writeIn {
   from { clip-path: inset(0 100% 0 0); }
-  to   { clip-path: inset(0 0% 0 0); }
+  to   { clip-path: inset(0 0%   0 0); }
 }
 
-/* Squiggle underline SVG animation */
-.squiggle-path {
-  stroke-dasharray: 300;
-  stroke-dashoffset: 300;
-  transition: stroke-dashoffset 1s ease;
-}
-.squiggle-path.drawn {
-  stroke-dashoffset: 0;
-}
-
-/* Custom cursor */
-#custom-cursor {
+/* ── Custom cursor ───────────────────────────────────────────────── */
+#cursor-dot {
   position: fixed;
-  width: 12px;
-  height: 12px;
-  background: var(--hot-pink);
-  border-radius: 50%;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
   pointer-events: none;
   z-index: 99999;
-  transform: translate(-50%, -50%);
-  transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
-  mix-blend-mode: multiply;
-}
-#custom-cursor.hovered {
-  width: 22px;
-  height: 22px;
+  /* Framer Motion translate handles positioning */
 }

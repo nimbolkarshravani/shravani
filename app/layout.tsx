@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import SmoothScroll from "@/components/SmoothScroll";
-import CustomCursor from "@/components/CustomCursor";
+import SmoothScroll    from "@/components/SmoothScroll";
+import CustomCursor    from "@/components/CustomCursor";
+import AmbientBackground from "@/components/AmbientBackground";
 
 export const metadata: Metadata = {
   title: "Shravani Nimbolkar — AI/Data Scientist",
@@ -13,14 +14,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
+        {/* Cursor — always on top */}
         <CustomCursor />
-        <SmoothScroll>{children}</SmoothScroll>
+
+        {/* Ambient blobs sit behind everything, fixed to viewport */}
+        <AmbientBackground />
+
+        {/* Page content — above the blobs */}
+        <SmoothScroll>
+          <div className="relative" style={{ zIndex: 1 }}>
+            {children}
+          </div>
+        </SmoothScroll>
       </body>
     </html>
   );
